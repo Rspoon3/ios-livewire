@@ -8,10 +8,9 @@ import WidgetKit
 
 /// Builds the widget's timeline.
 ///
-/// WidgetKit gives each widget a limited daily refresh budget and decides when it actually runs, so
-/// the timeline asks for a reload every 15 minutes while charging and every 30 otherwise. The app
-/// also reloads timelines whenever it refreshes. Truly live updates would need push-triggered widget
-/// reloads, which need a server and are out of scope for this MVP.
+/// The timeline asks WidgetKit for one reload a day. Anything fresher comes from the widget's refresh
+/// button or from the app, which reloads timelines whenever it refreshes. Truly live updates would
+/// need push-triggered widget reloads, which need a server and are out of scope for this MVP.
 struct BatteryProvider: AsyncTimelineProvider {
     func placeholder(in context: Context) -> BatteryEntry { .placeholder }
 
@@ -23,8 +22,8 @@ struct BatteryProvider: AsyncTimelineProvider {
     func timeline(in context: Context) async -> Timeline<BatteryEntry> {
         let entry = await entry()
         LWLogging.flush()  // the extension can be suspended as soon as this returns
-        let minutes = entry.status?.isCharging == true ? 15 : 30
-        return Timeline(entries: [entry], policy: .after(Calendar.current.date(byAdding: .minute, value: minutes, to: .now) ?? .now))
+        let nextRefresh = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now.addingTimeInterval(86_400)
+        return Timeline(entries: [entry], policy: .after(nextRefresh))
     }
 
     /// The widget shows the app's default bike: the one chosen in the app, else the primary paired bike.

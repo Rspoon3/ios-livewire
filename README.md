@@ -28,7 +28,7 @@ Pull requests that add logs or fixtures from other bikes are welcome (read
 * Shows battery percentage, charging state, charge limit, range and odometer for **each bike on the account**.
 * Shows the bike's last reported position on a map, on its detail screen.
 * Shows ride and charging totals for the week, month, 3 and 6 months, with bar charts.
-* A widget (small, medium and Lock Screen sizes) that refreshes itself. It shows the app's default bike; with several bikes, choose it on the bike's screen.
+* A widget (small, medium and Lock Screen sizes) that refreshes once a day, or on demand with its refresh button. It shows the app's default bike; with several bikes, choose it on the bike's screen.
 * Writes persistent, redacted logs, and shares them as one JSON file with one tap, so the API can be mapped
   from real responses. See [docs/logging.md](docs/logging.md).
 
@@ -84,9 +84,10 @@ Tests run against a mock transport with invented fixtures. No account or network
 ## How the widget refreshes
 
 WidgetKit gives each widget a limited daily budget and decides when a refresh runs. The widget asks
-to reload every 15 minutes while charging and every 30 minutes otherwise, and the app reloads it whenever
-it refreshes. If a fetch fails, it shows the last reading marked as offline. Truly live updates would
-need push-triggered widget reloads and a server, which this project does not have.
+to reload once a day. The small and medium widgets also have a refresh button that fetches a new reading
+on demand, and the app reloads the widget whenever it refreshes. If a fetch fails, it shows the last
+reading marked as offline. Truly live updates would need push-triggered widget reloads and a server,
+which this project does not have.
 
 ## Privacy
 

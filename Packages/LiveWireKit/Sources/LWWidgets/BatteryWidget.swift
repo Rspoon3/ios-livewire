@@ -23,6 +23,9 @@ struct BatteryWidgetView: View {
 
     var body: some View {
         content
+            .overlay(alignment: .topTrailing) {
+                if showsRefreshButton { refreshButton }
+            }
             .containerBackground(.fill.tertiary, for: .widget)
     }
 
@@ -80,6 +83,21 @@ struct BatteryWidgetView: View {
                 freshness
             }
         }
+    }
+
+    /// Home Screen widgets only; the Lock Screen families are too small for a button.
+    private var showsRefreshButton: Bool {
+        family == .systemSmall || family == .systemMedium
+    }
+
+    private var refreshButton: some View {
+        Button(intent: RefreshIntent()) {
+            Image(systemName: "arrow.clockwise")
+                .font(.caption.bold())
+                .foregroundStyle(.secondary)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Refresh")
     }
 
     private func ring(level: Double?) -> some View {
